@@ -42,10 +42,9 @@ public class UsuarioController {
 
 
     // get id
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
-    public ResponseEntity<?> getUsuario(@PathVariable Long id) {
-        ApiResponse<?> r = service.getUsuarioById(id);
+    public ResponseEntity<?> getUsuario(@PathVariable Long id, HttpServletRequest httpRequest) {
+        ApiResponse<?> r = service.getUsuarioById(id, httpRequest);
         return ResponseEntity.status(r.getEstado()).body(r.getRespuesta());
     }
 

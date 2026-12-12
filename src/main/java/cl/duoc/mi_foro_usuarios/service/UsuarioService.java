@@ -60,7 +60,19 @@ public class UsuarioService {
 
 
     // get id
-    public ApiResponse<?> getUsuarioById(Long id) {
+    public ApiResponse<?> getUsuarioById(Long id, HttpServletRequest httpRequest) {
+        // solo puede consultar un admin o el mismo usuario logueado
+        String token = httpRequest.getHeader(Constants.HEADER_AUTHORIZATION_KEY).substring(Constants.TOKEN_BEARER_PREFIX.length());
+
+        boolean esAdmin = "ROLE_ADMIN".equals(jwtUtil.extractRole(token));
+        Long usuarioAutenticadoId = jwtUtil.extractUserId(token);
+        boolean esMismoUsuario = usuarioAutenticadoId.equals(id);
+
+        if(!esAdmin && !esMismoUsuario) {
+            return new ApiResponse<>(HttpStatus.FORBIDDEN, List.of("No tienes permiso para consultar este usuario"));
+        }
+
+
         Optional<UsuarioEntity> usuario = usuarioRepository.findById(id);
         if(usuario.isEmpty()) {
             return new ApiResponse<>(HttpStatus.NOT_FOUND, List.of("Usuario no encontrado"));
@@ -162,7 +174,7 @@ public class UsuarioService {
         
         if(nUsuario != null && nUsuario.isEmpty()) {
             errores.add("Nombre de usuario no puede estar vacío");
-        } else if(usuarioRepository.existsByUsuario(nUsuario)) {
+        } else if(usuarioRepository.existsByUsuarioAndIdNot(nUsuario, id)) {
             errores.add("El usuario ya está registrado");
         }
         
