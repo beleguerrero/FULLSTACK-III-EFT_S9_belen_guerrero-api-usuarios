@@ -1,0 +1,60 @@
+
+name: SonarQube
+
+on:
+  workflow_call:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  build:
+    name: Build and analyze
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Dar permisos a Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Build, tests and JaCoCo coverage
+        run: ./mvnw -B clean verify
+
+      - name: Verificar informe JaCoCo
+        shell: bash
+        run: |
+          if [ ! -s target/site/jacoco/jacoco.xml ]; then
+            echo "::error::No se encontró un informe JaCoCo válido."
+            exit 1
+          fi
+
+          echo "Informe JaCoCo generado correctamente."
+          grep -o '<counter type="LINE"[^>]*/>' target/site/jacoco/jacoco.xml
+
+      - name: Autenticación Secretless SonarCloud
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2
+        id: auth
+        with:
+          project-key: beleguerrero_FULLSTACK-III-EFT_S9_belen_guerrero-api-usuarios
+
+      - name: SonarQube Scan
+        run: |
+          ./mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
+            -Dsonar.organization=${{ steps.auth.outputs.organization }} \
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }} \
+            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml \
+            -Dsonar.qualitygate.wait=true \
+            -Dsonar.qualitygate.timeout=300

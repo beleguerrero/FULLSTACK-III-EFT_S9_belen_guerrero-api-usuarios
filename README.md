@@ -1,7 +1,7 @@
 # Microservicio - API USUARIOS
 
-# Exp1_S2_belen_guerrero
-Actividad Sumativa 1: Programando nuestro BackEnd
+# Exp3_S8 y EFT_S9
+Actividad Sumativa 3: Presentando el desarrollo FullStack Final y Evaluación final Transversal
 
 
 ## Configuración
@@ -92,5 +92,28 @@ O varios campos:
     "correo": "correo.uno@mail.com",
     "tipoUsuarioId": 1
 }
+```
+
+
+## Ejecución local
+
+Ejecutar el proyecto desde el IDE o mediante Maven:
+
+```bash
+mvn spring-boot:run
+```
+
+## Ejecución con Docker
+
+Con Docker Desktop iniciado y el archivo `.env` configurado, ejecutar:
+
+```bash
+docker compose build --no-cache
+docker compose up -d
+```
+
+## Ejecución de pruebas unitarias
+```bash
+.\mvnw.cmd clean verify
 ```
 
